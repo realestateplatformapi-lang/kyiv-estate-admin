@@ -1,4 +1,4 @@
-"""KYIV ESTATE Admin — protected operations console for Block 3 and Google Sheets."""
+"""KYIV ESTATE Block 4 — standalone operations console for Google Sheets."""
 import json
 import os
 import secrets
@@ -137,18 +137,8 @@ def dashboard():
 
 
 @app.get("/api/health")
-@login_required
 def health():
-    block3 = os.getenv("BLOCK3_API_URL", "").rstrip("/")
-    service = {"configured": bool(block3), "ok": False}
-    if block3:
-        try:
-            response = requests.get(f"{block3}/health", timeout=10)
-            service["ok"] = response.ok
-            service["details"] = response.json() if response.ok else {"status": response.status_code}
-        except requests.RequestException:
-            service["details"] = {"status": "unreachable"}
-    return jsonify(sheets={"configured": configured()}, block3=service)
+    return jsonify(ok=True, service="KYIV ESTATE Block 4", sheets={"configured": configured()})
 
 
 @app.get("/api/listings")
@@ -186,29 +176,6 @@ def update_status():
         return jsonify(ok=True, status=status)
     except RuntimeError as error:
         return jsonify(error=str(error)), 503
-
-
-@app.post("/api/block3/publish")
-@login_required
-def block3_publish():
-    base = os.getenv("BLOCK3_API_URL", "").rstrip("/")
-    if not base:
-        return jsonify(error="BLOCK3_API_URL is not configured."), 503
-    payload = request.get_json(silent=True) or {}
-    if not payload.get("url"):
-        return jsonify(error="A listing URL is required."), 400
-    headers = {"Content-Type": "application/json"}
-    if os.getenv("BLOCK3_API_TOKEN"):
-        headers["X-Kyiv-Estate-Admin"] = os.environ["BLOCK3_API_TOKEN"]
-    try:
-        extracted = requests.post(f"{base}/api/extract", json={"url": payload["url"]}, headers=headers, timeout=90)
-        extracted.raise_for_status()
-        listing = extracted.json()
-        publication = requests.post(f"{base}/api/publish", json={**listing, "language": payload.get("language", "uk"), "include_title": True, "text": listing.get("ai_description") or listing.get("description", ""), "title": listing.get("title", "")}, headers=headers, timeout=180)
-        publication.raise_for_status()
-        return jsonify(publication.json())
-    except requests.RequestException as error:
-        return jsonify(error=f"Block 3 request failed: {error}"), 502
 
 
 @app.errorhandler(413)
