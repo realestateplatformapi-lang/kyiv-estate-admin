@@ -11,7 +11,7 @@ if (Test-Path $envFile) {
 $venvPython = Join-Path $root '.venv\Scripts\python.exe'
 if (-not (Test-Path $venvPython)) {
   $py = Get-Command py -ErrorAction SilentlyContinue
-  if (-not $py) { throw 'Python 3 не знайдено. Встановіть Python 3.11+ і запустіть файл ще раз.' }
+  if (-not $py) { throw 'Python 3.11+ was not found. Install Python and run this launcher again.' }
   & $py.Source -3 -m venv (Join-Path $root '.venv')
   & $venvPython -m pip install --upgrade pip
   & $venvPython -m pip install -r (Join-Path $root 'requirements.txt')
