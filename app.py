@@ -34,6 +34,7 @@ CATEGORY_TABS = {
     "apartments": "SHEETS_TABS_APARTMENTS",
     "houses": "SHEETS_TABS_HOUSES",
     "commercial": "SHEETS_TABS_COMMERCIAL",
+    "archive": "SHEETS_TABS_ARCHIVE",
 }
 
 
