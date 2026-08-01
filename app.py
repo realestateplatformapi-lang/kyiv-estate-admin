@@ -10,6 +10,22 @@ from flask import Flask, jsonify, redirect, render_template, request, session, u
 from google.auth.transport.requests import Request as GoogleRequest
 from google.oauth2 import service_account
 
+
+def load_local_env():
+    """Load a local .env without overriding Railway or Windows environment variables."""
+    env_file = os.path.join(os.path.dirname(__file__), ".env")
+    if not os.path.isfile(env_file):
+        return
+    with open(env_file, encoding="utf-8") as source:
+        for line in source:
+            line = line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            key, value = line.split("=", 1)
+            os.environ.setdefault(key.strip(), value.strip())
+
+
+load_local_env()
 app = Flask(__name__)
 app.secret_key = os.getenv("FLASK_SECRET_KEY") or secrets.token_urlsafe(32)
 
