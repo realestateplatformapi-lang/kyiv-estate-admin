@@ -1,4 +1,3 @@
-"""KYIV ESTATE Block 4 — standalone operations console for Google Sheets."""
 import json
 import os
 import secrets
@@ -12,7 +11,6 @@ from google.oauth2 import service_account
 
 
 def load_local_env():
-    """Load a local .env without overriding Railway or Windows environment variables."""
     env_file = os.path.join(os.path.dirname(__file__), ".env")
     if not os.path.isfile(env_file):
         return
